@@ -2,6 +2,9 @@
 setlocal
 cd /d "%~dp0"
 
+rem Branch that GitHub/Render uses. Change to main if Render deploys from main.
+set BRANCH=master
+
 echo.
 echo ===== PUNCH LIST - ONE CLICK UPDATE =====
 echo Reminder: save and close the Excel file first.
@@ -17,15 +20,17 @@ git add punchlist-data.json punchlist-history.json
 if errorlevel 1 goto error
 git diff --cached --quiet
 if not errorlevel 1 (
-    echo No changes to push.
-    goto success
+    echo No new data changes. Checking for unpushed commits...
+    goto push
 )
 
 echo.
 echo [3/3] Committing and pushing...
 git commit -m "Update punch list"
 if errorlevel 1 goto error
-git push
+
+:push
+git push -u origin HEAD:%BRANCH%
 if errorlevel 1 goto error
 
 :success
